@@ -12,7 +12,7 @@ catcommands.utility = {}
 		@data.kv default value of the stored player meta
 --]]
 
-function catcommands.effects.hobble(user, target, notify, status, data)
+function catcommands.effects.hobble(_user, target, notify, status, _data)
 	local message
 	if status then
 		target:get_meta():set_string("hobble", "true")
@@ -29,10 +29,14 @@ function catcommands.effects.hobble(user, target, notify, status, data)
 	end
 end
 
-function catcommands.effects.slowmo(user, target, notify, status, data)
+function catcommands.effects.slowmo(_user, target, notify, status, data)
 	local message
 	data = data or {}
-	if data.kv then data.kv = tonumber(data.kv) else data.kv = 0.3 end
+	if data.kv then
+		data.kv = tonumber(data.kv)
+	else
+		data.kv = 0.3
+	end
 	if status then
 		target:get_meta():set_string("slowmo", data.kv)
 		target:set_physics_override({speed = data.kv})
@@ -48,7 +52,7 @@ function catcommands.effects.slowmo(user, target, notify, status, data)
 	end
 end
 
-function catcommands.effects.freeze(user, target, notify, status, data)
+function catcommands.effects.freeze(_user, target, notify, status, _data)
 	local message
 	if status then
 		target:get_meta():set_string("freeze", "true")
@@ -65,7 +69,7 @@ function catcommands.effects.freeze(user, target, notify, status, data)
 	end
 end
 
-function catcommands.effects.getlost(user, target, notify, status, data)
+function catcommands.effects.getlost(_user, target, notify, status, _data)
 	local message
 	if status and target:hud_get_flags().minimap == false then return end
 	if status then
@@ -83,7 +87,7 @@ function catcommands.effects.getlost(user, target, notify, status, data)
 	end
 end
 
-function catcommands.effects.blind(user, target, notify, status, data)
+function catcommands.effects.blind(_user, target, notify, status, _data)
 	local message
 	if status then
 		target:get_meta():set_string("blind", "true")
@@ -102,9 +106,9 @@ end
 
 -- apply affects on join
 core.register_on_joinplayer(function(target)
-	for key, api in pairs(catcommands.effects) do
+	for key, effect in pairs(catcommands.effects) do
 		if target:get_meta():get(key) then
-			catcommands.effects[key]("", target, false, true, {kv = target:get_meta():get(key)})
+			effect("", target, false, true, {kv = target:get_meta():get(key)})
 		end
 	end
 end)

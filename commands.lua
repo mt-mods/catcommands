@@ -3,7 +3,7 @@ core.register_chatcommand("hobble", {
 	params = "<person>",
 	privs = {secret=true},
 	description = "Prevent player jumping.",
-	func = function(name, param)
+	func = function(_name, param)
 		local target = core.get_player_by_name(param)
 		if not target then
 			return false, "Target does not exist."
@@ -18,7 +18,7 @@ core.register_chatcommand("slowmo", {
 	privs = {secret = true},
 	description = "Reduce player movement speed.",
 
-	func = function(name, param)
+	func = function(_name, param)
 		-- verify input
 		if param == "" then return false, "You must enter a player name, optionally followed by speed." end
 		local split = param:split(" ")
@@ -35,7 +35,7 @@ core.register_chatcommand("freeze", {
 	params = "<person>",
 	privs = {secret=true},
 	description = "Prevent player movement.",
-	func = function(name, param)
+	func = function(_name, param)
 		local target = core.get_player_by_name(param)
 		if not target then
 			return false, "Target does not exist."
@@ -49,7 +49,7 @@ core.register_chatcommand("getlost", {
 	params = "<person>",
 	privs = {secret=true},
 	description = "Prevent player from using the minimap.",
-	func = function(name, param)
+	func = function(_name, param)
 		local target = core.get_player_by_name(param)
 		if not target then
 			return false, "Target does not exist."
@@ -63,7 +63,7 @@ core.register_chatcommand("blind", {
 	params = "<person>",
 	privs = {secret=true},
 	description = "Place player in eternal night time.",
-	func = function(name, param)
+	func = function(_name, param)
 		local target = core.get_player_by_name(param)
 		if not target then
 			return false, "Target does not exist."
@@ -78,7 +78,7 @@ core.register_chatcommand("proclaim", {
 	params = "<text>",
 	description = "Sends text to all players",
 	privs = {server = true},
-	func = function (user, param)
+	func = function(_user, param)
 		if not param or param == "" then return end
 		catcommands.utility.proclaim(param)
 	end
@@ -88,7 +88,7 @@ core.register_chatcommand("curses",{
 	params = "<person>",
 	privs = {secret = true},
 	description = "Check player status.",
-	func = function(name, param)
+	func = function(_name, param)
 		local target = core.get_player_by_name(param)
 		if not target then return false, "Player does not exist or is not logged in." end
 		local result = "Enabled curses for player " .. param .. ": "

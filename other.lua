@@ -22,12 +22,12 @@ core.register_chatcommand("setfree",{
 	params = "<person>",
 	privs = {secret=true},
 	description = "Reset player movement.",
-	func = function(name, param)
+	func = function(_name, param)
 		local player = core.get_player_by_name(param)
 		if not player then return false, "Player does not exist." end
 
-		for key, effect in pairs(catcommands.effects) do
-			catcommands.effects[key]("", player, false, false, {})
+		for _, effect in pairs(catcommands.effects) do
+			effect("", player, false, false, {})
 		end
 
 		core.chat_send_player(param, "The curse is lifted. You have been set free!")
@@ -51,7 +51,7 @@ core.register_chatcommand("set_sneak",{
 	params = "<player> <old | new | none>",
 	privs = {secret = true},
 	description = "Set sneak mode for player.",
-	func = function(name, params)
+	func = function(_name, params)
 		local target, mode = params:match("(%S+)%s+(.+)")
 		if not target then --and not reason then
 			return false, "Must include player name and sneak mode."
@@ -89,7 +89,7 @@ core.register_chatcommand("cage", {
 			return false, "This player is already caged."
 		end
 		-- get cage position from config or return
-		local cagepos = core.setting_get_pos("cage_coordinate")
+		local cagepos = core.string_to_pos(core.settings:get("cage_coordinate") or "")
 		if not cagepos then
 			return false, "No cage set..."
 		end
@@ -100,7 +100,7 @@ core.register_chatcommand("cage", {
 		core.set_player_privs(target_name,{shout = true})
 		target:get_meta():set_string("caged", "true")
 		sneak_mode(target, "none")
-		target:setpos(cagepos)
+		target:set_pos(cagepos)
 	end
 })
 
@@ -109,7 +109,7 @@ core.register_chatcommand("uncage", {
 	params = "<person>",
 	privs = {secret=true},
 	description = "Free a player from the cage.",
-	func = function(warden_name, target_name)
+	func = function(_warden_name, target_name)
 		-- get target player or return
 		local target = core.get_player_by_name(target_name)
 		if not target then
@@ -120,7 +120,7 @@ core.register_chatcommand("uncage", {
 			return false, "This player is not caged."
 		end
 		-- get release position from config or return
-		local releasepos = core.setting_get_pos("release_coordinate")
+		local releasepos = core.string_to_pos(core.settings:get("release_coordinate") or "")
 		if not releasepos then
 			return false, "No release point set..."
 		end
@@ -130,7 +130,7 @@ core.register_chatcommand("uncage", {
 		target:get_meta():set_string("caged_privs", nil)
 		sneak_mode(target, default_sneak_mode)
 		target:get_meta():set_string("caged", "")
-		target:setpos(releasepos)
+		target:set_pos(releasepos)
 	end
 })
 
@@ -138,7 +138,7 @@ core.register_chatcommand("uncage", {
 
 -- Other Commands
 
-vanished_players = {}
+catcommands.vanished_players = {}
 
 core.register_chatcommand("vanish", {
 	params = "<optional player>",
@@ -159,8 +159,8 @@ core.register_chatcommand("vanish", {
 
 		local prop
 		local player = core.get_player_by_name(user)
-		vanished_players[user] = not vanished_players[user]
-		if vanished_players[user] then
+		catcommands.vanished_players[user] = not catcommands.vanished_players[user]
+		if catcommands.vanished_players[user] then
 			prop = {
 				visual_size = {x = 0, y = 0},
 				selectionbox = {-0.01, -0.01, -0.01, 0.01, 0.01, 0.01},
